@@ -1,0 +1,24 @@
+Dataset: Credit Risk Dataset (simulated)
+Author / source: laotse, Kaggle
+URL: https://www.kaggle.com/datasets/laotse/credit-risk-dataset
+Local file: credit_risk_dataset.csv (32,581 rows x 12 columns)
+Recorded: December 2026 (course project). See the Kaggle page for the dataset licence.
+
+Variables
+  person_age                    int     borrower age (years)
+  person_income                 int     annual income (USD)
+  person_home_ownership         str     RENT / OWN / MORTGAGE / OTHER
+  person_emp_length             float   employment length (years); 895 missing
+  loan_intent                   str     loan purpose (PERSONAL, EDUCATION, MEDICAL, ...)
+  loan_grade                    str     lender grade A (best) .. G (worst)
+  loan_amnt                     int     loan amount (USD)
+  loan_int_rate                 float   interest rate (%); 3,116 missing  <- project outcome
+  loan_status                   int     1 = defaulted, 0 = fully repaid (post-pricing outcome)
+  loan_percent_income           float   loan amount / annual income
+  cb_person_default_on_file     str     Y/N prior default on file
+  cb_person_cred_hist_length    int     credit history length (years)
+
+Notes
+  - Simulated data: results describe associations in this file, not a real lending market.
+  - Analysis sample in all notebooks: 28,638 complete cases on the 7 numeric modelling
+    variables (6 predictors + loan_int_rate). See 03_Yousef/Data_Quality_Report.docx.
