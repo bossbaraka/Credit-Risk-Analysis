@@ -4,9 +4,9 @@ A Data Science course project studying which borrower/loan characteristics are a
 **loan interest rate** in the (simulated) Kaggle Credit Risk Dataset, using correlation and linear regression.
 
 > **Honest headline:** the six numeric characteristics jointly explain only ≈3% of rate variation
-> (held-out R² = 0.033). Loan grade "explains" ≈90% — but grade is built from the same pricing
-> assessment as the rate, so that model decomposes the lender's price schedule rather than
-> discovering a predictor. See `06_Final_Project/Final_Report.pdf` §5.
+> (held-out R² = 0.028). Loan grade "explains" ≈90% — but it is consistent with the same pricing
+> assessment as the rate, so that model describes the lender's price schedule rather than
+> discovering an independent predictor. See `06_Final_Project/Final_Report.pdf` §7–9.
 
 ## Research questions
 
@@ -20,9 +20,9 @@ A Data Science course project studying which borrower/loan characteristics are a
 | Question | Answer |
 |---|---|
 | Q1 — strongest associations | `loan_amnt` (Pearson r = 0.146) and `loan_percent_income` (r = 0.124); Spearman reverses the order (0.105 vs 0.127). All weak. |
-| Q2 — six numbers, no grade (M2) | Held-out R² = 0.033, MAE = 2.67 pts on 5,728 unseen loans. |
-| Q3 — adding grade (M3) | Held-out R² = 0.904, MAE = 0.79 pts — a pricing decomposition (grade bands: A ≈ 7.3% → G ≈ 20.3%), **not** a forecasting discovery. |
-| Q4 — assumptions | Residuals are heteroscedastic (Breusch–Pagan p ≈ 2×10⁻¹³) and non-normal → HC3 robust SEs used; train ≈ test performance throughout. |
+| Q2 — six numbers, no grade (M2) | Held-out R² = 0.028, MAE = 2.65 pts on 5,737 loans; exact duplicates cannot cross splits. |
+| Q3 — adding grade (M3) | Held-out R² = 0.903, MAE = 0.79 pts — a descriptive pricing decomposition (grade bands: A ≈ 7.3% → G ≈ 20.3%), **not** an independent forecasting discovery. |
+| Q4 — assumptions | M2/M3 residuals are heteroscedastic (M2 Breusch–Pagan p ≈ 2×10⁻¹³) and non-normal → HC3 robust SEs used for both; train ≈ test performance throughout. |
 
 Outcome: `loan_int_rate` (%). `loan_status` (default) is deliberately **excluded** as a predictor —
 repayment happens after pricing, so using it would be temporal leakage. Everything here is
@@ -39,7 +39,7 @@ association, not causation. Correlation does not imply causation.
 04_Walaa/                        visualization, multiple regression (+grade), model evaluation
 06_Final_Project/
   Final_Notebook.ipynb           INTEGRATED final analysis — run this one top-to-bottom
-  Final_Report.pdf               print-ready report (3 pages)
+  Final_Report.pdf               full print-ready report, matching the DOCX
   Final_Report.docx              full written report
 PROJECT_EVALUATION.md            independent review + record of the repairs applied
 requirements.txt  .gitignore  README.md
@@ -63,8 +63,8 @@ python -m nbconvert --to notebook --execute --inplace 06_Final_Project/Final_Not
 - Python ≥ 3.11. Library versions are pinned in `requirements.txt`.
 - All notebooks use **relative paths** (`../01_Dataset/credit_risk_dataset.csv`); the final notebook
   also searches upward for the dataset, so it runs from any folder in the repo.
-- Analysis sample: **28,638 complete-case loans** (same rows for every model); train/test split
-  80/20 with `random_state=42`.
+- Analysis sample: **28,638 complete-case loans** (same rows for every model); grouped train/test split
+  80/20 with `random_state=42` (22,901 train / 5,737 test). Exact duplicate records stay in the same split.
 
 ## Data
 
@@ -78,11 +78,16 @@ python -m nbconvert --to notebook --execute --inplace 06_Final_Project/Final_Not
 
 ## Team
 
-Abdelrahman Adli Baraka · Yousif Khaled Al Bayouk · Walaa Al Madhoon — Data Science (Dr. Khaled Almghari), December 2026.
-AI assistance supported coding, analysis and writing, as disclosed in the final report.
+Data Science (Dr. Khaled Almghari), December 2026.
+
+- **Abdelrahman Adli Baraka — project lead, coordination and baseline analysis:** organized the project and selected the dataset; drafted the title, introduction, problem, objectives, questions and scope; compiled the initial studies and references; developed descriptive statistics, Pearson correlation, simple regression and error analysis.
+- **Yousif Khaled Al Bayouk — data quality and rank association:** explored the data; documented variables, missing values, duplicates and extreme observations; produced the data dictionary and quality report; calculated Spearman correlations, checked regression errors and reviewed studies 8–14.
+- **Walaa Al Madhoon — visualization, model comparison and literature:** prepared charts; compared models with and without grade; evaluated assumptions and model performance; organized the literature review and references and reviewed studies 15–21.
 
 ## Limitations
 
 Simulated data (no real-market claim) · complete cases only (employment-length missingness is associated
-with default) · categorical predictors not modelled · grade's timing vs the rate is undocumented in the
-source file · associations only, never causal effects.
+with default) · exact duplicate records are retained in the main sample but grouped before splitting; no loan ID
+can establish whether identical rows are distinct loans · categorical predictors not modelled · grade's timing
+vs the rate is undocumented in the source file · associations only, never causal effects. The literature review
+records where programming languages were not documented in the material available to the team.
