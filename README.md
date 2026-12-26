@@ -1,93 +1,57 @@
-# Credit Risk Analysis — Factors Related to Loan Interest Rates
+# Factors Related to Loan Interest Rates
 
-A Data Science course project studying which borrower/loan characteristics are associated with the
-**loan interest rate** in the (simulated) Kaggle Credit Risk Dataset, using correlation and linear regression.
+**للقراءة:** فك الضغط وافتح [التقرير النهائي](06_Final_Project/Final_Report.pdf). لو حابب تشوف كيف طلعت الأرقام، افتح [الدفتر النهائي](06_Final_Project/Final_Notebook.ipynb). ما تحتاج Python لقراءة التقرير.
 
-> **Honest headline:** the six numeric characteristics jointly explain only ≈3% of rate variation
-> (held-out R² = 0.028). Loan grade "explains" ≈90% — but it is consistent with the same pricing
-> assessment as the rate, so that model describes the lender's price schedule rather than
-> discovering an independent predictor. See `06_Final_Project/Final_Report.pdf` §7–9.
+## What we tried
 
-## Research questions
+Take two loans that are both 20% of someone's yearly income. Would we give them the same fitted rate? Our first model does. The rates in the CSV can be quite far apart, though. We tried adding a few more numbers, then adding the loan grade, to see what the first line was missing.
 
-- **Q1** Which numeric variables show the strongest associations with rates?
-- **Q2** How much variation can the six numeric variables explain *without* grade?
-- **Q3** How much does adding loan grade change the fit — and how should that be interpreted?
-- **Q4** Do regression assumptions hold, and do conclusions survive held-out evaluation + robust (HC3) inference?
+- **Q1 — Which number is closest to the rate?** Amount leads Pearson (`r = 0.1459`); loan / income leads Spearman (`ρ = 0.1265`). Neither link is strong.
+- **Q2 — What if we use all six numbers?** On test loans, M2 explains just **2.84%** of the variation in rates. The average absolute miss is about **2.65 percentage points**.
+- **Q3 — What if we know the grade?** M3 gets test R² = **0.9030**, with MAE down to **0.7871 points**. Mean rates already go from 7.35% for A to 20.25% for G in the complete rows. We don't know when the grade was set. That's a good fit to **recorded** prices, not a way to quote a new loan before grading.
+- **Q4 — Do the model checks look OK?** Not all of them. The residuals aren't normal, and their variance isn't constant for M2 or M3. We used HC3 standard errors for those two fits. Training and test errors are close on this split, but that doesn't prove every loan is independent.
 
-## Key findings
+## Where we put things
 
-| Question | Answer |
+| File or folder | What's in it |
 |---|---|
-| Q1 — strongest associations | `loan_amnt` (Pearson r = 0.146) and `loan_percent_income` (r = 0.124); Spearman reverses the order (0.105 vs 0.127). All weak. |
-| Q2 — six numbers, no grade (M2) | Held-out R² = 0.028, MAE = 2.65 pts on 5,737 loans; exact duplicates cannot cross splits. |
-| Q3 — adding grade (M3) | Held-out R² = 0.903, MAE = 0.79 pts — a descriptive pricing decomposition (grade bands: A ≈ 7.3% → G ≈ 20.3%), **not** an independent forecasting discovery. |
-| Q4 — assumptions | M2/M3 residuals are heteroscedastic (M2 Breusch–Pagan p ≈ 2×10⁻¹³) and non-normal → HC3 robust SEs used for both; train ≈ test performance throughout. |
+| [Final report (PDF)](06_Final_Project/Final_Report.pdf) · [Word copy](06_Final_Project/Final_Report.docx) | The study, figures and references. Section 8 walks through the code. |
+| [Final notebook](06_Final_Project/Final_Notebook.ipynb) | The run with all three models, the saved plots and the test results. This is the one to rerun. |
+| `01_Dataset/` | The original `credit_risk_dataset.csv` and our source note. No extra download. |
+| `02_Abdelrahman/` | Descriptive statistics, Pearson, the simple line and its errors. |
+| `03_Yousef/` | Exploration, Spearman, the simple model, the [dictionary](03_Yousef/Data_Dictionary.xlsx) and the [quality report](03_Yousef/Data_Quality_Report.docx). |
+| `04_Walaa/` | Plots, model comparisons, literature notes and the reference list. |
 
-Outcome: `loan_int_rate` (%). `loan_status` (default) is deliberately **excluded** as a predictor —
-repayment happens after pricing, so using it would be temporal leakage. Everything here is
-association, not causation. Correlation does not imply causation.
+## A few notes about the rows
 
-## Repository structure
+Source: laotse, [Credit Risk Dataset](https://www.kaggle.com/datasets/laotse/credit-risk-dataset), Kaggle. Simulated data, 32,581 rows and 12 columns. We fit **`loan_int_rate`**, not `loan_status`. Status is about what happened to the loan later; using it as an input would give the model information it shouldn't have.
 
-```
-01_Dataset/
-  credit_risk_dataset.csv        32,581 loans x 12 variables (Kaggle, simulated)
-  Dataset_Source.txt             source, URL, variable notes
-02_Abdelrahman/                  descriptive statistics, Pearson, simple regression
-03_Yousef/                       data exploration & quality report, Spearman, simple regression
-04_Walaa/                        visualization, multiple regression (+grade), model evaluation
-06_Final_Project/
-  Final_Notebook.ipynb           INTEGRATED final analysis — run this one top-to-bottom
-  Final_Report.pdf               full print-ready report, matching the DOCX
-  Final_Report.docx              full written report
-PROJECT_EVALUATION.md            independent review + record of the repairs applied
-requirements.txt  .gitignore  README.md
-```
+- A rate is missing in 3,116 rows, years at work in 895. Some overlap. Keeping all six numeric inputs and the rate gives 28,638 complete rows for every model. We didn't fill the gaps with zeros.
+- Exact copies stay in the same group. We split the groups 80/20 with `random_state=42`: 22,901 train rows, 5,737 test rows. No exact record on both sides.
+- We checked unusually high ages, years at work and incomes separately. Dropping incomplete rows can change which borrowers we see: gaps in employment length go with more defaults in this file.
+- No loan ID, no timeline, and we didn't fit the other categories besides grade. These links aren't causes or evidence about today's customers.
 
-> The three member folders hold the staged team work; `06_Final_Project/Final_Notebook.ipynb` merges,
-> corrects and extends them (held-out evaluation, HC3 inference, outlier sensitivity, missingness-bias
-> check, honest grade framing). Earlier duplicate copies of the whole project were merged into this
-> single tree — there is now exactly one copy of everything.
+## To run it again
 
-## How to run
+Unzip the **whole** folder first. Start in the folder with `requirements.txt`. We used Python 3.11.2.
 
 ```bash
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-jupyter lab        # then open 06_Final_Project/Final_Notebook.ipynb, Run All
-# or headless:
-python -m nbconvert --to notebook --execute --inplace 06_Final_Project/Final_Notebook.ipynb
+python -m venv .venv
+# macOS/Linux:
+source .venv/bin/activate
+# On Windows PowerShell use this instead: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m nbconvert --to notebook --execute --output Final_Notebook.rerun.ipynb 06_Final_Project/Final_Notebook.ipynb
 ```
 
-- Python ≥ 3.11. Library versions are pinned in `requirements.txt`.
-- All notebooks use **relative paths** (`../01_Dataset/credit_risk_dataset.csv`); the final notebook
-  also searches upward for the dataset, so it runs from any folder in the repo.
-- Analysis sample: **28,638 complete-case loans** (same rows for every model); grouped train/test split
-  80/20 with `random_state=42` (22,901 train / 5,737 test). Exact duplicate records stay in the same split.
+The last command writes a new notebook next to the original. If you prefer clicking through the cells, install JupyterLab in that same environment (`python -m pip install jupyterlab`), run `jupyter lab`, open the final notebook and choose **Restart Kernel and Run All Cells**. Keep `01_Dataset` in place so the relative paths still work.
 
-## Data
+## Our team
 
-- Source: laotse, *Credit Risk Dataset*, Kaggle — https://www.kaggle.com/datasets/laotse/credit-risk-dataset
-- Simulated data: 32,581 loans, 12 variables. Missingness only in `loan_int_rate` (9.56%) and
-  `person_emp_length` (2.75%). Full audit: `03_Yousef/Data_Quality_Report.docx`; dictionary:
-  `03_Yousef/Data_Dictionary.xlsx`.
-- Variables: `person_age`, `person_income`, `person_home_ownership`, `person_emp_length`,
-  `loan_intent`, `loan_grade`, `loan_amnt`, `loan_int_rate`, `loan_status`,
-  `loan_percent_income`, `cb_person_default_on_file`, `cb_person_cred_hist_length`.
+Data Science · Dr. Khaled Almghari · December 2026
 
-## Team
+- **Abdelrahman Adli Baraka** led the project, picked the data and organised the files. Wrote the title, introduction, problem, aims, questions and scope. Put together the first studies and references and worked on descriptive statistics, Pearson, simple regression and error checks.
+- **Yousif Khaled Al Bayouk** checked the fields, missing values, repeats and extremes, and made the dictionary and quality report. Worked on Spearman, checked regression errors and covered studies 8–14.
+- **Walaa Al Madhoon** made the plots, compared the models with and without grade and checked their errors and assumptions. Organised the literature review and references and covered studies 15–21.
 
-Data Science (Dr. Khaled Almghari), December 2026.
-
-- **Abdelrahman Adli Baraka — project lead, coordination and baseline analysis:** organized the project and selected the dataset; drafted the title, introduction, problem, objectives, questions and scope; compiled the initial studies and references; developed descriptive statistics, Pearson correlation, simple regression and error analysis.
-- **Yousif Khaled Al Bayouk — data quality and rank association:** explored the data; documented variables, missing values, duplicates and extreme observations; produced the data dictionary and quality report; calculated Spearman correlations, checked regression errors and reviewed studies 8–14.
-- **Walaa Al Madhoon — visualization, model comparison and literature:** prepared charts; compared models with and without grade; evaluated assumptions and model performance; organized the literature review and references and reviewed studies 15–21.
-
-## Limitations
-
-Simulated data (no real-market claim) · complete cases only (employment-length missingness is associated
-with default) · exact duplicate records are retained in the main sample but grouped before splitting; no loan ID
-can establish whether identical rows are distinct loans · categorical predictors not modelled · grade's timing
-vs the rate is undocumented in the source file · associations only, never causal effects. The literature review
-records where programming languages were not documented in the material available to the team.
+There are 21 study notes. Reference [22] is the dataset. Where the available notes didn't give a paper's programming language, we didn't guess one.

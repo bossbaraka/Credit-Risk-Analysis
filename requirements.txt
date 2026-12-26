@@ -1,5 +1,5 @@
-# Credit Risk Analysis — environment (Python >= 3.11)
-# Versions used to execute all notebooks in this repository end-to-end.
+# We used Python 3.11.2 for the notebooks.
+# Keep these versions to repeat the same run.
 pandas==3.1.2
 numpy==2.4.6
 scipy==1.17.1
